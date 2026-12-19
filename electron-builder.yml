@@ -1,0 +1,79 @@
+appId: com.ponywhisper.app
+productName: PonyWhisper
+asar: true
+publish:
+  provider: github
+  owner: ponywhisper
+  repo: desktop-app
+  releaseType: release
+beforePack: scripts/prepare-license-notices.cjs
+# The Core Audio Tap helper is executed by Node's child_process API and cannot
+# run from inside app.asar.
+asarUnpack:
+  - node_modules/audiotee/bin/**
+
+directories:
+  output: release
+
+files:
+  - out/**
+  - package.json
+
+# User-modifiable settings and keys are deliberately excluded. At first launch,
+# the main process copies these safe bundled defaults into userData/config.
+extraResources:
+  - from: LICENSE
+    to: licenses/PonyWhisper-GPL-3.0.txt
+  - from: BRANDING.md
+    to: licenses/BRANDING.md
+  - from: build/THIRD-PARTY-LICENSES.txt
+    to: licenses/THIRD-PARTY-LICENSES.txt
+  - from: docs/THIRD-PARTY-NOTICES.md
+    to: licenses/THIRD-PARTY-NOTICES.md
+  - from: config/models.json
+    to: config/models.json
+  - from: config/settings.json
+    to: config/settings.json
+  - from: config/keys.example.json
+    to: config/keys.example.json
+
+mac:
+  category: public.app-category.productivity
+  icon: build/icon.icns
+  minimumSystemVersion: 14.2.0
+  # Sign the spawned Core Audio Tap CLI before the enclosing app bundle.
+  # Paths are relative to PonyWhisper.app.
+  binaries:
+    - Contents/Resources/app.asar.unpacked/node_modules/audiotee/bin/audiotee
+  target:
+    - dmg
+    - zip
+  extendInfo:
+    NSMicrophoneUsageDescription: PonyWhisper uses the microphone to transcribe your speech during a session.
+    NSAudioCaptureUsageDescription: PonyWhisper captures system audio to transcribe the remote participant during a session.
+
+win:
+  icon: build/windows-icon-new.png
+  target:
+    - nsis
+    - zip
+  extraResources:
+    - from: build/windows-loopback.exe
+      to: windows-loopback.exe
+
+nsis:
+  installerSidebar: build/installer-sidebar-new.bmp
+  uninstallerSidebar: build/installer-sidebar-new.bmp
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: false
+  createStartMenuShortcut: true
+  createDesktopShortcut: false
+  deleteAppDataOnUninstall: false
+  artifactName: ${productName}-Setup-${version}-${arch}.${ext}
+
+dmg:
+  title: PonyWhisper
+  # Finder icon for the mounted installer volume; intentionally distinct from
+  # the PonyWhisper.app icon configured above.
+  icon: build/dmg-icon.icns

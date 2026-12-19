@@ -1,0 +1,54 @@
+name: Windows installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audio-helper:
+    name: Build Windows audio helper
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64
+      - run: npm run build:windows-helper
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows-audio-helper
+          path: build/windows-loopback.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  installer:
+    name: Build Windows x64 installer
+    needs: audio-helper
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-audio-helper
+          path: build
+      - run: npm run build
+      - run: npx electron-builder --win nsis --x64 --publish never
+      - uses: actions/upload-artifact@v6
+        with:
+          name: PonyWhisper-Windows-x64-installer
+          path: |
+            release/*Setup*.exe
+            release/*Setup*.exe.blockmap
+            release/latest.yml
+          if-no-files-found: error
+          retention-days: 14

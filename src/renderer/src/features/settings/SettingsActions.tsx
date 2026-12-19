@@ -1,0 +1,5 @@
+import type { ReactElement } from 'react'
+
+export function SettingsActions({ exitLabel, saveLabel, onExit, onSave, canSave, locked = false, lockedLabel }: { exitLabel: string; saveLabel: string; onExit: () => void; onSave: () => void; canSave: boolean; locked?: boolean; lockedLabel: string }): ReactElement {
+  return <footer className="absolute right-5 bottom-5 flex justify-end gap-1.5">{locked ? <p className="text-[11px] text-ui-text-muted">{lockedLabel}</p> : <><button type="button" onClick={onExit} className="ui-button-secondary h-7 rounded-md px-2.5 text-[11px] font-medium shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus">{exitLabel}</button><button type="button" onClick={onSave} disabled={!canSave} className="ui-button-primary h-7 rounded-md px-2.5 text-[11px] font-medium shadow-sm transition disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus">{saveLabel}</button></>}</footer>
+}

@@ -1,0 +1,15 @@
+extends: ./electron-builder.yml
+appId: com.ponywhisper.updatetest
+productName: PonyWhisper Update Test
+extraMetadata:
+  name: ponywhisper-update-test
+directories:
+  output: release/update-test
+publish:
+  provider: github
+  owner: ponywhisper
+  repo: updates-test
+  channel: beta
+  releaseType: prerelease
+nsis:
+  artifactName: PonyWhisper-Update-Test-Setup-${version}-${arch}.${ext}

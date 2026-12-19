@@ -1,0 +1,9 @@
+extends: electron-builder.yml
+appId: com.ponywhisper.screenshot-demo
+productName: PonyWhisper Demo
+extraMetadata:
+  name: ponywhisper-screenshot-demo
+publish: null
+artifactName: PonyWhisper-Demo-${version}-${arch}.${ext}
+dmg:
+  title: PonyWhisper Demo

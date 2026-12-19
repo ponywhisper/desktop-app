@@ -1,0 +1,9 @@
+import type { LucideIcon } from 'lucide-react'
+import type { ReactElement } from 'react'
+
+export function ExplanationPanel({ title, actionLabel, Icon, answer, error, loading, emptyLabel, onAction, retryLabel, onRetry }: { title: string; actionLabel?: string; Icon: LucideIcon; answer: string; error: string | null; loading: boolean; emptyLabel: string; onAction?: () => void; retryLabel?: string; onRetry?: () => void }): ReactElement {
+  return <article className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl text-ui-text backdrop-blur-2xl backdrop-saturate-150" style={{ background: 'var(--liquid-card-background)' }}>
+    <header className="card-header-surface relative z-10 flex shrink-0 items-center justify-between border-b border-ui-border px-4 py-2"><h2 className="flex items-center gap-1.5 text-sm font-medium"><Icon className="size-3.5 text-ui-text-secondary" aria-hidden="true" />{title}</h2>{actionLabel ? <button type="button" disabled={!onAction || loading || !answer} onClick={onAction} className="flat-button inline-flex h-5 items-center rounded-md px-2 text-[10px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ui-focus disabled:cursor-not-allowed disabled:opacity-45">{actionLabel}</button> : null}</header>
+    <div className="glass-scrollbar card-content relative z-10 min-h-0 flex-1 overflow-y-auto px-5 py-4 text-sm leading-6 text-ui-text-secondary">{loading ? <span className="italic text-ui-text-muted">{emptyLabel}</span> : error ? <span className="text-ui-danger">{error}{onRetry && retryLabel ? <> <button type="button" onClick={onRetry} className="font-medium underline decoration-ui-danger/65 underline-offset-2 transition hover:text-ui-danger-hover">{retryLabel}</button></> : null}</span> : answer || <span className="italic text-ui-text-muted">{emptyLabel}</span>}</div>
+  </article>
+}
