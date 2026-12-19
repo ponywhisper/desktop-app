@@ -16,6 +16,8 @@
     "package:mac:x64": "npm run build && electron-builder --mac dmg zip --x64 --publish never",
     "package:mac:release": "npm run build && electron-builder --mac dmg zip --publish never --config.mac.forceCodeSigning=true --config.mac.notarize=true",
     "build:windows-helper": "x86_64-w64-mingw32-g++ -std=c++17 -O2 -static -o build/windows-loopback.exe native/windows/loopback.cpp -lole32 -luuid -lksuser",
+    "build:windows-helper:arm64": "aarch64-w64-mingw32-clang++ -std=c++17 -O2 -static -o build/windows-loopback-arm64.exe native/windows/loopback.cpp -lole32 -luuid -lksuser",
+    "package:win:arm64-test": "npm run build:windows-helper:arm64 && npm run build && electron-builder --config electron-builder.win-arm64-test.yml --win nsis --arm64 --publish never",
     "package:win:x64": "npm run build:windows-helper && npm run build && electron-builder --win nsis zip --x64 --publish never",
     "package:win:update-test": "npm run build:windows-helper && npm run build && electron-builder --config electron-builder.update-test.yml --win nsis --x64 --publish never",
     "preview": "electron-vite preview",

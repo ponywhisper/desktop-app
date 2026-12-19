@@ -3,6 +3,7 @@ out/
 dist/
 release/
 build/windows-loopback.exe
+build/windows-loopback-arm64.exe
 src/renderer/dist/
 .DS_Store
 *.log

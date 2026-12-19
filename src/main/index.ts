@@ -47,6 +47,7 @@ const updaterEnabled = channel !== null
 // Switch to 'automatic' only for signed, notarized releases after end-to-end testing.
 const macUpdateMode = (): 'manual' | 'automatic' => 'manual'
 if (app.isPackaged && (app.getName() === 'PonyWhisper Demo' || app.getName() === 'ponywhisper-screenshot-demo')) app.setPath('userData', join(app.getPath('appData'), 'PonyWhisper-Screenshot-Demo'))
+if (app.isPackaged && process.platform === 'win32' && ['ponywhisper-arm64-test', 'PonyWhisper ARM64 Test'].includes(app.getName())) app.setPath('userData', join(app.getPath('appData'), 'PonyWhisper-ARM64-Test'))
 if (isUpdateTest) app.setPath('userData', join(app.getPath('appData'), 'PonyWhisper-Update-Test'))
 let updateStatus: UpdateStatus = { state: 'unavailable', currentVersion: app.getVersion() }
 const updater = electronUpdater.autoUpdater

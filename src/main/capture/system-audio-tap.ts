@@ -14,10 +14,13 @@ type FailureListener = (code: 'capture.systemAudioUnavailable') => void
 export class SystemAudioTap {
   private process: ChildProcess | undefined
   private remainder: Buffer<ArrayBufferLike> = Buffer.alloc(0)
+  private readonly intentionalStops = new WeakSet<ChildProcess>()
+  private stopPromise: Promise<void> | undefined
 
   async start(sampleRateHz: number, onPcm: PcmListener, onFailure: FailureListener): Promise<void> {
     if (!supportsSystemAudioTap()) throw new Error('capture.systemAudioUnsupported')
-    if (this.process && !this.process.killed) return
+    if (this.stopPromise) await this.stopPromise
+    if (this.process && this.process.exitCode === null && this.process.signalCode === null) return
     const helperPath = audioTeeBinaryPath()
     if (!existsSync(helperPath)) throw new Error('capture.systemAudioUnavailable')
 
@@ -29,8 +32,11 @@ export class SystemAudioTap {
         if (!started) reject(new Error('capture.systemAudioUnavailable'))
         else onFailure('capture.systemAudioUnavailable')
       }
-      child.once('error', fail)
-      child.once('exit', (code) => { if (code !== 0) fail() })
+      child.once('error', () => { if (!this.intentionalStops.has(child)) fail() })
+      child.once('exit', () => {
+        if (this.process === child) this.process = undefined
+        if (!this.intentionalStops.has(child)) fail()
+      })
       child.stdout.on('data', (data: Buffer) => {
         const pcm = pcm16ToFloat32(Buffer.concat([this.remainder, data]))
         this.remainder = Buffer.from(pcm.remainder)
@@ -56,15 +62,40 @@ export class SystemAudioTap {
   }
 
   async stop(): Promise<void> {
+    if (this.stopPromise) return this.stopPromise
     const child = this.process
-    this.process = undefined
     this.remainder = Buffer.alloc(0)
-    if (!child || child.killed) return
-    await new Promise<void>((resolve) => {
-      const timeout = setTimeout(() => { if (!child.killed) child.kill('SIGKILL') }, 5_000)
-      child.once('exit', () => { clearTimeout(timeout); resolve() })
-      child.kill('SIGTERM')
+    if (!child) return
+    if (child.exitCode !== null || child.signalCode !== null) { this.process = undefined; return }
+    this.intentionalStops.add(child)
+    const stopping = new Promise<void>((resolve, reject) => {
+      let finished = false
+      const settle = (error?: Error): void => {
+        if (finished) return
+        finished = true
+        clearTimeout(forceTimer)
+        clearTimeout(deadlineTimer)
+        child.removeListener('exit', onExit)
+        if (error) reject(error)
+        else resolve()
+      }
+      const onExit = (): void => settle()
+      // ChildProcess.killed only says a signal was sent; it does not mean the
+      // process exited. Rosetta can leave the helper alive after SIGTERM.
+      const forceTimer = setTimeout(() => {
+        if (child.exitCode === null && child.signalCode === null) {
+          try { child.kill('SIGKILL') } catch { /* The deadline reports failure. */ }
+        } else settle()
+      }, 5_000)
+      const deadlineTimer = setTimeout(() => settle(new Error('capture.systemAudioUnavailable')), 8_000)
+      child.once('exit', onExit)
+      if (child.exitCode !== null || child.signalCode !== null) settle()
+      else {
+        try { child.kill('SIGTERM') } catch { /* Try SIGKILL when the grace period expires. */ }
+      }
     })
+    this.stopPromise = stopping
+    try { await stopping } finally { this.stopPromise = undefined }
   }
 }
 

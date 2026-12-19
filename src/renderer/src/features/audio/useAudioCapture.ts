@@ -128,13 +128,15 @@ export function useAudioCapture() {
     // Never let that late frame repopulate a paused or finished live transcript.
     acceptsTranscript.current[source] = false
     const current = meters.find((meter) => meter.source === source)
-    if (current?.state !== 'capturing') return
-    const meter = client.runtime === 'browser'
-      ? await browserAudio.current.stop(source)
-      : source === 'microphone'
-        ? await microphone.current.stop()
-        : await client.capture.stop('system')
-    updateMeter(meter)
+    if (current?.state === 'capturing') {
+      const meter = client.runtime === 'browser'
+        ? await browserAudio.current.stop(source)
+        : source === 'microphone'
+          ? await microphone.current.stop()
+          : await client.capture.stop('system')
+      updateMeter(meter)
+    }
+    // Retry pipeline shutdown even if capture stopped during a previous attempt.
     const status = await client.audio.stopSource(source)
     setPipelineStatuses((currentStatuses) => ({ ...currentStatuses, [source]: status }))
   }
@@ -185,10 +187,19 @@ export function useAudioCapture() {
   const pauseSession = async (): Promise<void> => {
     if (sessionState !== 'active') return
     setSessionState('stopping')
-    await Promise.all((['microphone', 'system'] as const).map(stopSource))
-    sttConnectionNotices.current.reset()
-    clearConnectionNotice()
-    setSessionState('paused')
+    try {
+      const results = await Promise.allSettled((['microphone', 'system'] as const).map(stopSource))
+      const failed = results.find((result) => result.status === 'rejected')
+      if (failed?.status === 'rejected') throw failed.reason
+      sttConnectionNotices.current.reset()
+      clearConnectionNotice()
+      setError(null)
+      setSessionState('paused')
+    } catch (cause) {
+      setError(audioErrorText(cause, activeCopy, activeCopy.audioErrorChannelChangeFailed))
+      setSessionState('active')
+      throw cause
+    }
   }
 
   const stopSession = async (): Promise<void> => {
@@ -197,18 +208,31 @@ export function useAudioCapture() {
     // stopped the local capture before the user chooses to finish the session.
     acceptsTranscript.current = { microphone: false, system: false }
     setSessionState('stopping')
-    if (sessionState === 'active') await Promise.all((['microphone', 'system'] as const).map(stopSource))
-    await client.sessions.finishCurrent()
-    finalTexts.current = emptyTranscriptTexts()
-    providerFinalTexts.current = { microphone: null, system: null }
-    timelineEntries.current = []
-    transcriptSequence.current = 0
-    setTimeline([])
-    setInterimSequences({ microphone: null, system: null })
-    setTranscripts({ microphone: { source: 'microphone', finalText: '', interimText: '' }, system: { source: 'system', finalText: '', interimText: '' } })
-    setSessionState('idle')
-    sttConnectionNotices.current.reset()
-    clearConnectionNotice()
+    let captureStopped = sessionState === 'paused'
+    try {
+      if (sessionState === 'active') {
+        const results = await Promise.allSettled((['microphone', 'system'] as const).map(stopSource))
+        const failed = results.find((result) => result.status === 'rejected')
+        if (failed?.status === 'rejected') throw failed.reason
+        captureStopped = true
+      }
+      await client.sessions.finishCurrent()
+      finalTexts.current = emptyTranscriptTexts()
+      providerFinalTexts.current = { microphone: null, system: null }
+      timelineEntries.current = []
+      transcriptSequence.current = 0
+      setTimeline([])
+      setInterimSequences({ microphone: null, system: null })
+      setTranscripts({ microphone: { source: 'microphone', finalText: '', interimText: '' }, system: { source: 'system', finalText: '', interimText: '' } })
+      setError(null)
+      setSessionState('idle')
+      sttConnectionNotices.current.reset()
+      clearConnectionNotice()
+    } catch (cause) {
+      setError(audioErrorText(cause, activeCopy, activeCopy.audioErrorChannelChangeFailed))
+      setSessionState(captureStopped ? 'paused' : 'active')
+      throw cause
+    }
   }
 
   const restoreTranscript = (segments: SavedTranscriptSegment[]): void => {

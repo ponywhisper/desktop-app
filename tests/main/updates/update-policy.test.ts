@@ -9,6 +9,8 @@ describe('update safety policy', () => {
       expect(updateChannel(false, platform, 'ponywhisper')).toBeNull()
       expect(updateChannel(true, platform, 'ponywhisper-screenshot-demo')).toBeNull()
       expect(updateChannel(true, platform, 'PonyWhisper Demo')).toBeNull()
+      expect(updateChannel(true, platform, 'ponywhisper-arm64-test')).toBeNull()
+      expect(updateChannel(true, platform, 'PonyWhisper ARM64 Test')).toBeNull()
     }
     expect(updateChannel(true, 'linux', 'ponywhisper')).toBeNull()
   })

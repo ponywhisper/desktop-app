@@ -54,3 +54,14 @@ is suitable only for this isolated test.
 ## Production updates
 
 Packaged production builds check the public `ponywhisper/desktop-app` GitHub Releases stable channel at startup and on request. Downloads and installation require explicit user action; installation is blocked while a session is open, including when paused. Publish the matching installer, blockmap and `latest.yml` together in a non-draft, non-prerelease release. A beta/prerelease is not offered by the stable channel. The isolated update-test and screenshot products never use this feed. Test the complete flow with two production-like versions before public distribution.
+
+## Windows ARM64 test build
+
+`npm run package:win:arm64-test` creates an isolated, unsigned Windows ARM64
+installer in `release/windows-arm64-test/`. It uses an ARM64 WASAPI helper,
+built with LLVM-MinGW (`aarch64-w64-mingw32-clang++` must be on PATH). Its
+app ID, package name and user-data directory differ from the normal product,
+and its updater is disabled so it cannot accidentally install an x64 update.
+It is a test build, not a production release. Validate installation, microphone,
+system audio, session history and uninstallation on Windows ARM64 before
+distribution. Production ARM64 updates also need an architecture-safe feed.

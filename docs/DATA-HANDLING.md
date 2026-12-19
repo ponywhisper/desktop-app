@@ -25,6 +25,8 @@ requirements and the project operator’s details still require release review.
 - The isolated Windows update-test build has a separate user-data directory.
   Its update checker contacts the GitHub test feed. Packaged production builds
   check the separate `ponywhisper/desktop-app` GitHub Releases feed.
+- The Windows ARM64 test build uses `PonyWhisper-ARM64-Test` under the user's
+  application-data directory and has its update checker disabled.
 
 Review all data flows, provider privacy policies, platform-specific paths,
 backups, and applicable requirements before publishing a privacy policy.

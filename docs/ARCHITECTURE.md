@@ -79,6 +79,10 @@ PonyWhisper after granting that permission. The packaged app declares macOS
 14.2 as its minimum supported version because the audio-only API is unavailable
 before that release. The helper is launched by the app, so an installed build
 is attributed to PonyWhisper rather than to a screen-recording workflow.
+Stopping waits for the helper to exit: after five seconds it escalates from
+SIGTERM to SIGKILL, and reports a failure if no exit arrives within eight
+seconds. A failed stop restores the session controls and preserves the session
+instead of remaining indefinitely in the stopping state.
 
 ### PCM preparation and echo gate
 

@@ -8,6 +8,7 @@ import { PonyWhisperClientProvider } from '../../../src/renderer/src/platform/Po
 import type { PonyWhisperClient } from '../../../src/renderer/src/platform/PonyWhisperClient'
 import { defaultSettings, initialMeters } from '../../../src/shared/defaults'
 import type { AudioSource, ModelCheckResult, SavedSession, SessionDetails, TranscriptUpdate } from '../../../src/shared/contracts'
+import { copy } from '../../../src/renderer/src/lib/i18n'
 
 const savedSession: SavedSession = { id: 'd7e07ab8-7ea0-4e6d-8874-aedeb384913f', title: 'Saved meeting', startedAt: '2026-01-01T00:00:00.000Z', audioMode: 'headphones', status: 'finished', segmentCount: 1 }
 const savedDetails: SessionDetails = { session: savedSession, transcriptSegments: [{ id: 'segment', sessionId: savedSession.id, sequence: 1, source: 'system', text: 'Saved transcript', createdAt: savedSession.startedAt }], gptAnswers: [] }
@@ -336,6 +337,50 @@ describe('session lifecycle UI', () => {
     completion.resolve({ source: 'microphone', state: 'waiting', inputLevel: 0, targetFormat: { sampleRateHz: 48_000, channels: 1, encoding: 'pcm_f32le', chunkMs: 20 }, chunksForwarded: 0, chunksGated: 0 })
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'Остановить сессию?' })).toBeNull())
     expect(screen.getByText('Готово к запуску')).toBeTruthy()
+  })
+
+  it.each(['Russian', 'English'] as const)('recovers from a shutdown failure with localized feedback in %s', async (language) => {
+    const user = userEvent.setup()
+    const { client } = createClient({ interfaceLanguage: language })
+    client.audio.stopSource = vi.fn(async () => { throw new Error('private shutdown detail') })
+    renderApp(client)
+    await user.click(await screen.findByLabelText(copy[language].startSession))
+    await waitFor(() => expect(screen.getByText(copy[language].sessionActive)).toBeTruthy())
+    await user.click(screen.getByLabelText(copy[language].pauseSession))
+    await waitFor(() => expect(screen.getByText(copy[language].audioErrorChannelChangeFailed)).toBeTruthy())
+    expect(screen.getByText(copy[language].sessionActive)).toBeTruthy()
+    expect(screen.queryByText('private shutdown detail')).toBeNull()
+    expect((screen.getByLabelText(copy[language].pauseSession) as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('keeps the session paused if saving the finished session fails', async () => {
+    const user = userEvent.setup()
+    const { client, sessions } = createClient()
+    sessions.finishCurrent.mockRejectedValueOnce(new Error('private storage detail'))
+    renderApp(client)
+    await user.click(await screen.findByLabelText(copy.Russian.startSession))
+    await waitFor(() => expect(screen.getByText(copy.Russian.sessionActive)).toBeTruthy())
+    await user.click(screen.getByLabelText(copy.Russian.endSession))
+    await user.click(screen.getByRole('button', { name: /^Завершить$/ }))
+    await waitFor(() => expect(screen.getByText(copy.Russian.audioErrorChannelChangeFailed)).toBeTruthy())
+    expect(screen.queryByText('private storage detail')).toBeNull()
+    expect((screen.getByLabelText(copy.Russian.startSession) as HTMLButtonElement).disabled).toBe(false)
+    expect((screen.getByLabelText(copy.Russian.endSession) as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('can retry a failed pipeline shutdown after capture has already stopped', async () => {
+    const user = userEvent.setup()
+    const { client } = createClient()
+    vi.mocked(client.audio.stopSource).mockRejectedValueOnce(new Error('temporary failure'))
+    renderApp(client)
+    await user.click(await screen.findByLabelText(copy.Russian.startSession))
+    await waitFor(() => expect(screen.getByText(copy.Russian.sessionActive)).toBeTruthy())
+    await user.click(screen.getByLabelText(copy.Russian.pauseSession))
+    await screen.findByText(copy.Russian.audioErrorChannelChangeFailed)
+    await user.click(screen.getByLabelText(copy.Russian.pauseSession))
+    await waitFor(() => expect(screen.queryByText(copy.Russian.audioErrorChannelChangeFailed)).toBeNull())
+    expect(screen.getByText(copy.Russian.sessionIdle)).toBeTruthy()
+    expect(client.audio.stopSource).toHaveBeenCalledTimes(4)
   })
 
   it('pauses rather than finishes when chosen from the stop confirmation', async () => {

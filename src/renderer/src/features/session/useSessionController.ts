@@ -61,6 +61,9 @@ export function useSessionController(onSessionCleared: () => void) {
       onSessionCleared()
       await resumeSession(savedSession)
       setPendingSession(null)
+    } catch {
+      // The audio hook restores a usable state and shows localized feedback.
+      setPendingSession(null)
     } finally { setSwitchingSession(false) }
   }
 
@@ -93,6 +96,8 @@ export function useSessionController(onSessionCleared: () => void) {
       await audio.stopSession()
       onSessionCleared()
       setConfirmStop(false)
+    } catch {
+      setConfirmStop(false)
     } finally { setStopAction(null) }
   }
 
@@ -101,6 +106,8 @@ export function useSessionController(onSessionCleared: () => void) {
     setStopAction('pause')
     try {
       await audio.pauseSession()
+      setConfirmStop(false)
+    } catch {
       setConfirmStop(false)
     } finally { setStopAction(null) }
   }
