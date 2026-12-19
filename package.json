@@ -11,6 +11,7 @@
     "build": "npm run typecheck && electron-vite build",
     "package:mac": "npm run build && electron-builder --mac dmg zip --publish never",
     "package:mac:arm64": "npm run build && electron-builder --mac dmg zip --arm64 --publish never",
+    "package:mac:adhoc": "npm run build && electron-builder --config electron-builder.adhoc.yml --mac dmg zip --arm64 --x64 --publish never",
     "package:mac:all": "npm run build && electron-builder --mac dmg zip --arm64 --x64 --publish never",
     "package:mac:x64": "npm run build && electron-builder --mac dmg zip --x64 --publish never",
     "package:mac:release": "npm run build && electron-builder --mac dmg zip --publish never --config.mac.forceCodeSigning=true --config.mac.notarize=true",

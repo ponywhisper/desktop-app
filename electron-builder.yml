@@ -41,6 +41,8 @@ mac:
   category: public.app-category.productivity
   icon: build/icon.icns
   minimumSystemVersion: 14.2.0
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
   # Sign the spawned Core Audio Tap CLI before the enclosing app bundle.
   # Paths are relative to PonyWhisper.app.
   binaries:

@@ -25,6 +25,19 @@ electron-builder's other supported credential sets. The `audiotee` executable
 is explicitly listed as an additional binary, so electron-builder signs it
 before signing the enclosing app bundle.
 
+## Ad-hoc test builds
+
+For an unsigned-by-Apple test build, `npm run package:mac:adhoc` uses a separate
+ad-hoc configuration. It signs the app and helper with Hardened Runtime and the
+Audio Input entitlement required for microphone access. The ad-hoc entitlement
+file also permits loading the Electron frameworks without a shared developer
+Team ID; it does not replace Developer ID signing or notarization. Normal signed
+builds use the separate `build/entitlements.mac.plist` instead.
+
+Verify both signed app bundles and their embedded Audio Input entitlements, then
+manually test microphone and system-audio permissions on both architectures.
+macOS may require the user to re-enable permissions after a signature changes.
+
 ## Packaged configuration
 
 `build/icon.icns` is the icon of `PonyWhisper.app`; `build/dmg-icon.icns` is
