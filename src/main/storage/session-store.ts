@@ -140,6 +140,24 @@ export class SessionStore {
     return { id: String(row.id), title: String(row.title), startedAt: String(row.started_at), audioMode: row.audio_mode === 'speakers' ? 'speakers' : 'headphones' }
   }
 
+  /** Switch paused sessions atomically so only the current one remains active. */
+  switchSession(id: string, current?: LocalSession): LocalSession | undefined {
+    const exists = this.database.prepare('SELECT 1 FROM sessions WHERE id = ?').get(id)
+    if (!exists) return undefined
+    if (current?.id === id) return current
+
+    this.database.exec('BEGIN IMMEDIATE')
+    try {
+      if (current) this.finish(current)
+      const resumed = this.resume(id)
+      this.database.exec('COMMIT')
+      return resumed
+    } catch (error) {
+      this.database.exec('ROLLBACK')
+      throw error
+    }
+  }
+
   deleteSession(id: string): void { this.database.prepare('DELETE FROM sessions WHERE id = ?').run(id) }
 
   /** Deletes completed and interrupted sessions while preserving a recording in progress. */

@@ -368,8 +368,9 @@ function registerIpc(): void {
   ipcMain.handle('sessions:resume', (_event, id: unknown) => {
     assertSessionId(id)
     if (activeAudioSources.size > 0 || !sessionStore) return null
-    const resumed = sessionStore.resume(id)
-    if (resumed) { activeSession = resumed; recordingOpen = true; answerHistory.clear() }
+    const switching = activeSession?.id !== id
+    const resumed = sessionStore.switchSession(id, activeSession)
+    if (resumed) { activeSession = resumed; recordingOpen = true; if (switching) answerHistory.clear() }
     return resumed ? sessionStore.getSession(id)?.session ?? null : null
   })
   ipcMain.handle('sessions:delete', (_event, id: unknown) => {

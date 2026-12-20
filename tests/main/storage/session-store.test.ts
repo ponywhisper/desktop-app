@@ -19,6 +19,38 @@ afterEach(() => {
 })
 
 describe('SessionStore', () => {
+  it('switches paused sessions without leaving previous sessions active', () => {
+    const first = store.createSession('First', 'headphones')
+    store.appendTranscriptSegment(first.id, 'microphone', 'First transcript')
+    store.finish(first)
+    const second = store.createSession('Second', 'speakers')
+    store.appendTranscriptSegment(second.id, 'system', 'Second transcript')
+    store.finish(second)
+
+    const restoredFirst = store.switchSession(first.id)!
+    expect(store.switchSession(first.id, restoredFirst)).toEqual(restoredFirst)
+    const restoredSecond = store.switchSession(second.id, restoredFirst)!
+    expect(store.getSession(first.id)?.session.status).toBe('finished')
+    expect(store.getSession(second.id)?.session.status).toBe('active')
+    store.switchSession(first.id, restoredSecond)
+    expect(store.listSessions().filter((session) => session.status === 'active').map((session) => session.id)).toEqual([first.id])
+    expect(store.getSession(first.id)?.transcriptSegments[0].text).toBe('First transcript')
+    expect(store.getSession(second.id)?.transcriptSegments[0].text).toBe('Second transcript')
+  })
+
+  it('preserves the current session when a switch fails', () => {
+    const current = store.createSession('Current', 'headphones')
+    store.appendTranscriptSegment(current.id, 'microphone', 'Current transcript')
+    const target = store.createSession('Target', 'speakers')
+    store.appendTranscriptSegment(target.id, 'system', 'Target transcript')
+    store.finish(target)
+
+    expect(store.switchSession('missing', current)).toBeUndefined()
+    vi.spyOn(store, 'resume').mockImplementationOnce(() => { throw new Error('database failure') })
+    expect(() => store.switchSession(target.id, current)).toThrow('database failure')
+    expect(store.getSession(current.id)?.session.status).toBe('active')
+    expect(store.getSession(target.id)?.session.status).toBe('finished')
+  })
   it('persists ordered final segments and AI answers, then finishes a non-empty session', () => {
     const session = store.createSession('Design review', 'speakers')
     expect(store.appendTranscriptSegment(session.id, 'microphone', '   ')).toBeUndefined()

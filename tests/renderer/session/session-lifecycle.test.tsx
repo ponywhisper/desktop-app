@@ -417,6 +417,23 @@ describe('session lifecycle UI', () => {
     expect(screen.queryByText('Late old text')).toBeNull()
   })
 
+  it('allows reopening the paused session from history while protecting it from deletion', async () => {
+    const user = userEvent.setup()
+    const { client, sessions } = createClient({ sessions: [savedSession], details: savedDetails })
+    sessions.list.mockResolvedValueOnce([savedSession]).mockResolvedValueOnce([{ ...savedSession, status: 'active' }])
+    renderApp(client)
+    await user.click(await screen.findByLabelText('История сессий'))
+    await user.click(await screen.findByRole('button', { name: 'Открыть сессию: Saved meeting' }))
+    await waitFor(() => expect(sessions.resume).toHaveBeenCalledTimes(1))
+    await user.click(screen.getByLabelText('История сессий'))
+    const open = await screen.findByRole('button', { name: 'Открыть сессию: Saved meeting' })
+    expect((open as HTMLButtonElement).disabled).toBe(false)
+    expect((screen.getByLabelText('Удалить сессию: Saved meeting') as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByLabelText('Скачать стенограмму: Saved meeting') as HTMLButtonElement).disabled).toBe(true)
+    await user.click(open)
+    await waitFor(() => expect(sessions.resume).toHaveBeenCalledTimes(2))
+  })
+
   it('opens a saved session from history and switches to it after confirming an active recording stop', async () => {
     const user = userEvent.setup()
     const { client, sessions } = createClient({ sessions: [savedSession], details: savedDetails })

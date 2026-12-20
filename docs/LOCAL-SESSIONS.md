@@ -14,6 +14,10 @@ session, **Pause** stops capture without finishing it, and **Stop** opens a
 choice: cancel, pause the current session, or finish it and prepare a new one.
 The last choice finishes the saved session and clears the live transcript.
 Opening a historical session restores it in the paused state.
+The paused session can be reopened from History. Switching to another saved
+session finishes the previous one and restores the selected session in a single
+database transaction. The current session cannot be deleted or exported from
+an individual history entry while it remains active.
 
 A normal application quit marks a non-empty session `interrupted`. The next
 launch also marks any stale non-empty `active` record as `interrupted`, ready

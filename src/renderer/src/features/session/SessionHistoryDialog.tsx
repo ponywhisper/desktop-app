@@ -11,6 +11,7 @@ type Props = {
   onOpenChange: (open: boolean) => void
   sessions: SavedSession[]
   loading: boolean
+  allowActiveResume: boolean
   onResume: (session: SavedSession) => Promise<void>
   onDelete: (session: SavedSession) => Promise<void>
   onClear: () => Promise<void>
@@ -20,7 +21,7 @@ type Props = {
 }
 
 /** Displays locally saved sessions and keeps deletion behind an explicit confirmation. */
-export function SessionHistoryDialog({ open, onOpenChange, sessions, loading, onResume, onDelete, onClear, onExportSession, onExportAll, copy }: Props): ReactElement {
+export function SessionHistoryDialog({ open, onOpenChange, sessions, loading, allowActiveResume, onResume, onDelete, onClear, onExportSession, onExportAll, copy }: Props): ReactElement {
   const [sessionToDelete, setSessionToDelete] = useState<SavedSession | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [confirmClearOpen, setConfirmClearOpen] = useState(false)
@@ -58,7 +59,7 @@ export function SessionHistoryDialog({ open, onOpenChange, sessions, loading, on
                 <time className="text-xs text-ui-text-muted" dateTime={item.startedAt}>{new Date(item.startedAt).toLocaleString()}</time>
                 <p className="truncate text-sm text-ui-text-secondary" title={item.preview ?? item.title}>{item.preview ?? item.title}</p>
                 <div className="flex items-center gap-1.5">
-                  <Tooltip content={copy.historyOpenSession}><button type="button" aria-label={`${copy.historyOpenSession}: ${item.title}`} onClick={() => void onResume(item)} className="ui-list-action grid size-7 place-items-center rounded-md" disabled={item.status === 'active'}><LogIn className="size-3.5" aria-hidden="true" /></button></Tooltip>
+                  <Tooltip content={copy.historyOpenSession}><button type="button" aria-label={`${copy.historyOpenSession}: ${item.title}`} onClick={() => void onResume(item)} className="ui-list-action grid size-7 place-items-center rounded-md" disabled={item.status === 'active' && !allowActiveResume}><LogIn className="size-3.5" aria-hidden="true" /></button></Tooltip>
                   <Tooltip content={copy.historyDownloadTranscript}><button type="button" aria-label={`${copy.historyDownloadTranscript}: ${item.title}`} onClick={() => void exportSession(item)} className="ui-list-action grid size-7 place-items-center rounded-md" disabled={item.status === 'active' || exporting !== null}><Download className="size-3.5" aria-hidden="true" /></button></Tooltip>
                   <Tooltip content={copy.historyDeleteSession}><button type="button" aria-label={`${copy.historyDeleteSession}: ${item.title}`} onClick={() => setSessionToDelete(item)} className="ui-list-action ui-list-action-danger grid size-7 place-items-center rounded-md" disabled={item.status === 'active'}><Trash2 className="size-3.5" aria-hidden="true" /></button></Tooltip>
                 </div>
