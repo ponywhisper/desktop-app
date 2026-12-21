@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic UI palette. Components must use ui-* tokens rather than a raw
+ * Tailwind neutral/slate/white shade. The values below are the only palette
+ * definitions; light and dark themes share the same semantic roles.
+ */
+@theme inline {
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-ui-window: var(--ui-window);
+  --color-ui-surface: var(--ui-surface);
+  --color-ui-surface-raised: var(--ui-surface-raised);
+  --color-ui-chrome: var(--ui-chrome);
+  --color-ui-control: var(--ui-control);
+  --color-ui-control-border: var(--ui-control-border);
+  --color-ui-control-hover: var(--ui-control-hover);
+  --color-ui-control-active: var(--ui-control-active);
+  --color-ui-list-row-hover: var(--ui-list-row-hover);
+  --color-ui-border: var(--ui-border);
+  --color-ui-border-strong: var(--ui-border-strong);
+  --color-ui-text: var(--ui-text);
+  --color-ui-text-secondary: var(--ui-text-secondary);
+  --color-ui-text-meta: var(--ui-text-meta);
+  --color-ui-text-muted: var(--ui-text-muted);
+  --color-ui-text-disabled: var(--ui-text-disabled);
+  --color-ui-text-on-accent: var(--ui-text-on-accent);
+  --color-ui-focus: var(--ui-focus);
+  --color-ui-notification: var(--ui-notification);
+  --color-ui-brand-accent: var(--ui-brand-accent);
+  --color-ui-success: var(--ui-success);
+  --color-ui-warning: var(--ui-warning);
+  --color-ui-danger: var(--ui-danger);
+  --color-ui-danger-hover: var(--ui-danger-hover);
+  --color-ui-scrim: var(--ui-scrim);
+}
+
+:root {
+  --ui-window: #dedede;
+  --ui-surface: #ffffff;
+  --ui-surface-raised: #ffffff;
+  --ui-chrome: #f2f2f7;
+  --ui-control: #ececf0;
+  --ui-control-border: #cacaca;
+  --ui-control-hover: #dfdfe1;
+  --ui-control-active: #d1d1d6;
+  --ui-list-row-hover: #f2eeeb;
+  --ui-list-action-border: #958982;
+  --ui-list-action-hover: #e1d7d0;
+  --ui-control-disabled-border: #a5a5ab;
+  --ui-border: #bbbbbb;
+  --ui-border-strong: #9d9d9d;
+  --ui-text: #191919;
+  --ui-text-secondary: #2e2e2e;
+  --ui-text-meta: #686868;
+  --ui-text-muted: #5a5a5a;
+  --ui-text-disabled: #78787d;
+  --ui-text-on-accent: #ffffff;
+  --ui-focus: #717171;
+  --ui-notification: #9a622e;
+  --ui-brand-accent: linear-gradient(180deg, #594336 0%, #2c1b17 100%);
+  --ui-welcome-button: #664336;
+  --ui-welcome-button-hover: #503329;
+  --ui-welcome-button-text: #fff1cd;
+  --ui-success: #248a3d;
+  --ui-warning: #b25000;
+  --ui-danger: #d70015;
+  --ui-danger-hover: #b00012;
+  --ui-scrim: #000000;
+  --ui-nav-text: var(--ui-text-secondary);
+  --ui-nav-hover: #e5e5ea;
+  --ui-nav-selected: #dcdce2;
+  --ui-nav-selected-text: var(--ui-text);
+  --liquid-card-background: linear-gradient(180deg, #ffffff 0%, #f8f8fa 100%);
+  --card-content-background: var(--ui-surface);
+  --card-header-background: var(--ui-chrome);
+}
+
+.dark {
+  /* Closely follows macOS Dark Mode's base/elevated graphite hierarchy. */
+  --ui-window: #121212;
+  --ui-surface: #181818;
+  --ui-surface-raised: #121212;
+  --ui-chrome: #1E1E1E;
+  --ui-control: #292929;
+  --ui-control-border: #383838;
+  --ui-control-hover: #3b3a3a;
+  --ui-control-active: #434242;
+  --ui-list-row-hover: #2c2927;
+  --ui-list-action-border: #8a7c74;
+  --ui-list-action-hover: #51453e;
+  --ui-control-disabled-border: #686363;
+  --ui-border: #252525;
+  --ui-border-strong: #4e4e4e;
+  --ui-text: #ffffff;
+  --ui-text-secondary: #e3e3e3;
+  --ui-text-meta: #b5b5b5;
+  --ui-text-muted: #929292;
+  --ui-text-disabled: #777174;
+  --ui-text-on-accent: #ffffff;
+  --ui-focus: #5a5454;
+  --ui-notification: #e2ae6a;
+  --ui-brand-accent: linear-gradient(180deg, #fff1cd 0%, #fff1b8 100%);
+  --ui-welcome-button: #533427;
+  --ui-welcome-button-hover: #6d4431;
+  --ui-welcome-button-text: #fff8e8;
+  --ui-success: #30d158;
+  --ui-warning: #ff9230;
+  --ui-danger: #ff4245;
+  --ui-danger-hover: #ff6165;
+  --ui-scrim: #000000;
+  --ui-nav-text: #d3d3d5;
+  --ui-nav-hover: #323232;
+  --ui-nav-selected: #434242;
+  --ui-nav-selected-text: #ffffff;
+  --liquid-card-background: linear-gradient(180deg, var(--ui-surface-raised) 0%, var(--ui-surface) 100%);
+  --card-content-background: var(--ui-surface);
+  --card-header-background: var(--ui-chrome);
+}
+
+@layer base { body { @apply m-0 min-w-80 bg-ui-window font-sans text-ui-text antialiased; } button { @apply cursor-pointer; } }
+.card-content { background: var(--card-content-background); }
+.card-header-surface { background: var(--card-header-background); }
+.dialog-chrome-surface { background: var(--ui-chrome); }
+.welcome-dialog { width: min(38rem, calc(100dvw - 2.5rem)); max-width: calc(100dvw - 2.5rem); padding: clamp(2.5rem, 7vh, 3.5rem) clamp(2rem, 8vw, 4rem); }
+.welcome-hero { display: grid; width: 100%; justify-items: center; gap: 1rem; text-align: center; }
+.welcome-logo { width: 5.75rem; height: 5.75rem; background: var(--ui-brand-accent); mask: url("./assets/pony-logo-white.png") center / contain no-repeat; -webkit-mask: url("./assets/pony-logo-white.png") center / contain no-repeat; }
+.welcome-brand-title { width: 100%; margin: 0; background: var(--ui-brand-accent); background-clip: text; -webkit-background-clip: text; color: transparent; font-size: 1.3rem; font-weight: 400; letter-spacing: -0.03em; line-height: 1.2; text-align: center; }
+.welcome-fields { display: grid; width: min(100%, 13rem); margin: clamp(1.5rem, 7vh, 1.5rem) auto 0; gap: 1.5rem; }
+.welcome-field { display: grid; gap: 0.2rem; }
+.welcome-field-label { display: flex; align-items: center; gap: 0.2rem; margin: 0; color: var(--ui-text); font-size: 0.875rem; font-weight: 500; }
+.welcome-field > button { width: 100%; }
+.welcome-submit { display: flex; width: min(100%, 13rem); height: 2.5rem; align-items: center; justify-content: center; margin: clamp(1.5rem, 7vh, 2.5rem) auto 0; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500; transition: background-color 150ms, border-color 150ms; }
+.flat-button { border: 1px solid var(--ui-control-border); background: transparent; color: var(--ui-text-secondary); }
+.flat-button:hover:not(:disabled) { background: var(--ui-control-hover); color: var(--ui-text); }
+.flat-button:disabled { border-color: var(--ui-control-disabled-border); color: var(--ui-text-disabled); }
+.ui-button-secondary { border: 1px solid var(--ui-control-border); background: var(--ui-surface-raised); color: var(--ui-text); }
+.ui-button-secondary:hover:not(:disabled) { background: var(--ui-control-hover); }
+.ui-button-secondary:disabled { border-color: var(--ui-border); background: var(--ui-control); color: var(--ui-text-disabled); }
+.ui-button-primary { border: 1px solid var(--ui-focus); background: var(--ui-focus); color: var(--ui-text-on-accent); }
+.ui-button-primary:hover:not(:disabled) { border-color: color-mix(in srgb, var(--ui-focus), #000 18%); background: color-mix(in srgb, var(--ui-focus), #000 18%); }
+.ui-button-primary:disabled { border-color: var(--ui-control); background: var(--ui-control); color: var(--ui-text-disabled); }
+.welcome-submit:not(:disabled) { border-color: var(--ui-welcome-button); background: var(--ui-welcome-button); color: var(--ui-welcome-button-text); }
+.welcome-submit:hover:not(:disabled) { border-color: var(--ui-welcome-button-hover); background: var(--ui-welcome-button-hover); }
+.ui-button-danger { border: 1px solid var(--ui-danger); background: var(--ui-danger); color: var(--ui-text-on-accent); }
+.ui-button-danger:hover:not(:disabled) { border-color: var(--ui-danger-hover); background: var(--ui-danger-hover); }
+.ui-button-danger:disabled { border-color: var(--ui-border); background: var(--ui-control); color: var(--ui-text-disabled); }
+.ui-button-danger-outline { border: 1px solid var(--ui-danger); background: transparent; color: var(--ui-danger); }
+.ui-button-danger-outline:hover:not(:disabled) { background: var(--ui-danger); color: var(--ui-text-on-accent); }
+.ui-button-danger-outline:disabled { border-color: var(--ui-border); color: var(--ui-text-disabled); }
+.ui-field { border: 1px solid var(--ui-control-border); background: var(--ui-surface-raised); color: var(--ui-text); }
+.ui-field:hover:not(:disabled) { background: var(--ui-control-hover); }
+.ui-field:focus-visible { border-color: var(--ui-focus); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-focus), transparent 75%); }
+.ui-field:disabled { border-color: var(--ui-border); background: var(--ui-control); color: var(--ui-text-disabled); }
+.ui-help-button { border: 1px solid var(--ui-control-border); background: transparent; color: var(--ui-text-muted); }
+.ui-help-button:hover { border-color: var(--ui-border-strong); background: var(--ui-control-hover); color: var(--ui-text); }
+.ui-nav-item { color: var(--ui-nav-text); }
+.ui-nav-item:hover { background: var(--ui-nav-hover); color: var(--ui-text); }
+.ui-nav-item[aria-current="page"] { background: var(--ui-nav-selected); color: var(--ui-nav-selected-text); }
+.ui-nav-item:disabled { background: transparent; color: var(--ui-text-disabled); }
+.ui-icon-button { border: 1px solid var(--ui-control-border); background: transparent; color: var(--ui-text-secondary); }
+.ui-icon-button:hover:not(:disabled) { background: var(--ui-control-hover); color: var(--ui-text); }
+.ui-icon-button:disabled { border-color: var(--ui-border); color: var(--ui-text-disabled); }
+.ui-list-action { border: 1px solid var(--ui-list-action-border); background: transparent; color: var(--ui-text-secondary); transition: background-color 150ms, border-color 150ms, color 150ms; }
+.ui-list-action:hover:not(:disabled) { background: var(--ui-list-action-hover); color: var(--ui-text); }
+.ui-list-action:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.ui-list-action:disabled { border-color: var(--ui-control-disabled-border); color: var(--ui-text-disabled); cursor: not-allowed; }
+.ui-list-action-danger:hover:not(:disabled) { border-color: var(--ui-danger); color: var(--ui-danger); }
+.glass-scrollbar { scrollbar-color: var(--ui-border-strong) transparent; scrollbar-width: thin; }
+.glass-scrollbar::-webkit-scrollbar { width: 10px; }
+.glass-scrollbar::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: var(--ui-border-strong); background-clip: padding-box; }
+.settings-scrollbar { scrollbar-color: var(--ui-border-strong) transparent; scrollbar-width: thin; }
+.settings-scrollbar::-webkit-scrollbar { width: 8px; }
+.settings-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.settings-scrollbar::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: var(--ui-border-strong); background-clip: padding-box; }

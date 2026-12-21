@@ -1,0 +1,5 @@
+# electron-builder concatenates inherited file-set arrays. Clear the x64 helper
+# before the ARM64 test config adds its architecture-specific replacement.
+extends: electron-builder.yml
+win:
+  extraResources: null

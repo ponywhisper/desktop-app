@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "providers": {
+    "soniox": {
+      "keyRef": "sonioxApiKey",
+      "stt": {
+        "stt-rt-v6": {
+          "adapter": "soniox-realtime-v1",
+          "transport": "websocket",
+          "endpoint": "wss://stt-rt.soniox.com/transcribe-websocket",
+          "apiModel": "stt-rt-v6",
+          "defaultModeId": "default",
+          "capture": {
+            "sourceSampleRateHz": 48000,
+            "targetSampleRateHz": 48000,
+            "channels": 1,
+            "sourceEncoding": "pcm_f32le",
+            "targetEncoding": "pcm_f32le",
+            "chunkMs": 20
+          },
+          "streaming": {
+            "keepAliveSeconds": 5,
+            "reconnect": true,
+            "maxReconnectDelaySeconds": 8,
+            "idleTimeoutMs": 20000,
+            "endpointDelayMs": 900
+          },
+          "transcript": {
+            "partialEvents": ["tokens"],
+            "finalEvents": ["final"],
+            "supportsLanguageHints": true
+          },
+          "modes": {
+            "default": {
+              "capture": {
+                "sourceSampleRateHz": 48000,
+                "targetSampleRateHz": 48000,
+                "channels": 1,
+                "sourceEncoding": "pcm_f32le",
+                "targetEncoding": "pcm_f32le",
+                "chunkMs": 20
+              }
+            },
+            "48k": {
+              "capture": {
+                "sourceSampleRateHz": 48000,
+                "targetSampleRateHz": 48000,
+                "channels": 1,
+                "sourceEncoding": "pcm_f32le",
+                "targetEncoding": "pcm_f32le",
+                "chunkMs": 20
+              }
+            },
+            "24k": {
+              "capture": {
+                "sourceSampleRateHz": 48000,
+                "targetSampleRateHz": 24000,
+                "channels": 1,
+                "sourceEncoding": "pcm_f32le",
+                "targetEncoding": "pcm_f32le",
+                "chunkMs": 20
+              }
+            }
+          }
+        }
+      },
+      "base": {}
+    },
+    "openai": {
+      "keyRef": "openaiApiKey",
+      "stt": {
+        "gpt-live-transcribe": {
+          "adapter": "openai-realtime-v1",
+          "transport": "websocket",
+          "endpoint": "wss://api.openai.com/v1/realtime?intent=transcription",
+          "apiModel": "gpt-live-transcribe",
+          "defaultModeId": "default",
+          "capture": {
+            "sourceSampleRateHz": 48000,
+            "targetSampleRateHz": 24000,
+            "channels": 1,
+            "sourceEncoding": "pcm_f32le",
+            "targetEncoding": "pcm_s16le",
+            "chunkMs": 100
+          },
+          "streaming": {
+            "commitAfterSilenceMs": 800,
+            "reconnect": true,
+            "maxReconnectDelaySeconds": 8
+          },
+          "transcript": {
+            "partialEvents": [
+              "conversation.item.input_audio_transcription.delta"
+            ],
+            "finalEvents": [
+              "conversation.item.input_audio_transcription.completed"
+            ],
+            "supportsLanguageHints": true
+          },
+          "modes": {
+            "default": {}
+          }
+        }
+      },
+      "base": {
+        "gpt-6-luna": {
+          "adapter": "openai-responses-v1",
+          "transport": "https",
+          "endpoint": "https://api.openai.com/v1/responses",
+          "apiModel": "gpt-6-luna",
+          "defaultModeId": "default",
+          "modes": {
+            "default": {
+              "reasoningEffort": "none",
+              "verbosity": "low"
+            },
+            "fast": {
+              "serviceTier": "fast",
+              "reasoningEffort": "none",
+              "verbosity": "low"
+            }
+          }
+        }
+      }
+    },
+    "google": {
+      "keyRef": "googleApiKey",
+      "stt": {
+        "gemini-3.5-transcribe-live": {
+          "adapter": "gemini-live-transcribe-v1",
+          "transport": "websocket",
+          "endpoint": "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent",
+          "apiModel": "gemini-3.5-transcribe-live",
+          "defaultModeId": "default",
+          "capture": {
+            "sourceSampleRateHz": 48000,
+            "targetSampleRateHz": 16000,
+            "channels": 1,
+            "sourceEncoding": "pcm_f32le",
+            "targetEncoding": "pcm_s16le",
+            "chunkMs": 20
+          },
+          "streaming": {
+            "reconnect": true,
+            "maxReconnectDelaySeconds": 8,
+            "automaticActivityDetection": {
+              "startOfSpeechSensitivity": "START_SENSITIVITY_HIGH",
+              "endOfSpeechSensitivity": "END_SENSITIVITY_HIGH",
+              "prefixPaddingMs": 200,
+              "silenceDurationMs": 500
+            }
+          },
+          "transcript": {
+            "mode": "VERBATIM"
+          },
+          "modes": {
+            "default": {}
+          }
+        }
+      },
+      "base": {
+        "gemini-3.5-flash-lite": {
+          "adapter": "gemini-generate-content-v1",
+          "transport": "https",
+          "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+          "apiModel": "gemini-3.5-flash-lite",
+          "defaultModeId": "fast",
+          "modes": {
+            "fast": {
+              "thinkingLevel": "MINIMAL"
+            }
+          }
+        }
+      }
+    },
+    "anthropic": {
+      "keyRef": "claudeApiKey",
+      "stt": {},
+      "base": {
+        "claude-haiku-5-5": {
+          "adapter": "anthropic-messages-v1",
+          "transport": "https",
+          "endpoint": "https://api.anthropic.com/v1/messages",
+          "apiModel": "claude-haiku-5-5",
+          "defaultModeId": "fast",
+          "modes": {
+            "fast": {
+              "thinking": "disabled",
+              "effort": "low"
+            }
+          }
+        }
+      }
+    },
+    "deepgram": {
+      "keyRef": "deepgramApiKey",
+      "stt": {
+        "nova-3": {
+          "adapter": "deepgram-realtime-v1",
+          "transport": "websocket",
+          "endpoint": "wss://api.deepgram.com/v1/listen",
+          "apiModel": "nova-3",
+          "defaultModeId": "default",
+          "capture": {
+            "sourceSampleRateHz": 48000,
+            "targetSampleRateHz": 16000,
+            "channels": 1,
+            "sourceEncoding": "pcm_f32le",
+            "targetEncoding": "pcm_s16le",
+            "chunkMs": 20
+          },
+          "streaming": {
+            "endpointingMs": 400,
+            "reconnect": true,
+            "maxReconnectDelaySeconds": 8
+          },
+          "transcript": {
+            "partialEvents": ["Results"],
+            "finalEvents": ["Results:is_final"],
+            "supportsLanguageHints": true
+          },
+          "modes": { "default": {} }
+        }
+      },
+      "base": {}
+    }
+  }
+}

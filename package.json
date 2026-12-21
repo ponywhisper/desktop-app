@@ -1,0 +1,61 @@
+{
+  "name": "ponywhisper",
+  "version": "0.1.1",
+  "description": "Private real-time conversation assistant for macOS and Windows",
+  "main": "out/main/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "web": "vite --config vite.config.ts --host 127.0.0.1",
+    "web:build": "vite build --config vite.config.ts",
+    "build": "npm run typecheck && electron-vite build",
+    "package:mac": "npm run build && electron-builder --mac dmg zip --publish never",
+    "package:mac:arm64": "npm run build && electron-builder --mac dmg zip --arm64 --publish never",
+    "package:mac:adhoc": "npm run build && electron-builder --config electron-builder.adhoc.yml --mac dmg zip --arm64 --x64 --publish never",
+    "package:mac:all": "npm run build && electron-builder --mac dmg zip --arm64 --x64 --publish never",
+    "package:mac:x64": "npm run build && electron-builder --mac dmg zip --x64 --publish never",
+    "package:mac:release": "npm run build && electron-builder --mac dmg zip --publish never --config.mac.forceCodeSigning=true --config.mac.notarize=true",
+    "build:windows-helper": "x86_64-w64-mingw32-g++ -std=c++17 -O2 -static -o build/windows-loopback.exe native/windows/loopback.cpp -lole32 -luuid -lksuser",
+    "build:windows-helper:arm64": "aarch64-w64-mingw32-clang++ -std=c++17 -O2 -static -o build/windows-loopback-arm64.exe native/windows/loopback.cpp -lole32 -luuid -lksuser",
+    "package:win:arm64-test": "npm run build:windows-helper:arm64 && npm run build && electron-builder --config electron-builder.win-arm64-test.yml --win nsis --arm64 --publish never",
+    "package:win:x64": "npm run build:windows-helper && npm run build && electron-builder --win nsis zip --x64 --publish never",
+    "package:win:update-test": "npm run build:windows-helper && npm run build && electron-builder --config electron-builder.update-test.yml --win nsis --x64 --publish never",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tests/renderer/tsconfig.json && tsc --noEmit -p tests/main/tsconfig.json",
+    "test": "vitest run",
+    "audit": "npm audit",
+    "audit:runtime": "npm audit --omit=dev --audit-level=high"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "audiotee": "^0.0.6",
+    "electron-updater": "^6.8.11",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-resizable-panels": "^4.27.3",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.6",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.0.3",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^42.11.18",
+    "electron-builder": "^26.18.1",
+    "electron-vite": "^3.0.0",
+    "jsdom": "^26.1.0",
+    "tailwindcss": "^4.0.6",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^4.1.12"
+  },
+  "allowScripts": {
+    "electron@42.11.16": true
+  },
+  "license": "GPL-3.0-only"
+}

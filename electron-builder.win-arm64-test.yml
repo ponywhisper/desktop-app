@@ -1,0 +1,15 @@
+extends: electron-builder.win-arm64-base.yml
+appId: com.ponywhisper.arm64test
+afterPack: scripts/verify-windows-arm64.cjs
+productName: PonyWhisper ARM64 Test
+extraMetadata:
+  name: ponywhisper-arm64-test
+publish: null
+directories:
+  output: release/windows-arm64-test
+win:
+  extraResources:
+    - from: build/windows-loopback-arm64.exe
+      to: windows-loopback.exe
+nsis:
+  artifactName: PonyWhisper-ARM64-Test-Setup-${version}-${arch}.${ext}

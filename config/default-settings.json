@@ -1,0 +1,16 @@
+{
+  "topic": "Anything",
+  "audioMode": "speakers",
+  "briefStyle": "default",
+  "detailedStyle": "default",
+  "saveSession": true,
+  "contextWordsBefore": 20,
+  "contextWordsAfter": 10,
+  "previousAnswersCount": 4,
+  "briefMaxSentences": 2,
+  "detailedMaxSentences": 5,
+  "maxWordsPerSentence": 20,
+  "briefMaxOutputTokens": 250,
+  "detailedMaxOutputTokens": 400,
+  "sessionRetentionDays": 30
+}
